@@ -4,6 +4,7 @@ import { MantineProvider } from '@mantine/core';
 import '@mantine/core/styles.css';
 import './index.css';
 import App from './App';
+import './nomaco';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

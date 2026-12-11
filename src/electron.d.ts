@@ -1,4 +1,4 @@
-import type {IElectronAPI} from '../shared/interfaces/IElectronAPIS.js';
+import type {IElectronAPI} from '../shared/interfaces/IElectronAPI.js';
 
 
 declare global {

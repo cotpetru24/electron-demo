@@ -1,12 +1,14 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge } from 'electron';
+import { ElectronAPI } from './ElectronAPI.js';
+import type { IElectronAPI } from '../shared/interfaces/IElectronAPI.js';
 
-console.log('Preload started');
+const electronAPI = new ElectronAPI();
 
-contextBridge.exposeInMainWorld('electronAPI', {
-    openFile: () => ipcRenderer.invoke('dialog:openFile'),
-    openWindow: () => ipcRenderer.invoke('window:open'),
-    saveFile: (filePath: string, content: string) => ipcRenderer.invoke('file:saveFile', filePath, content),
-    saveFileAs: (content: string) => ipcRenderer.invoke('dialog:saveFileAs', content)
-});
+const api: IElectronAPI = {
+    openFile: electronAPI.openFile.bind(electronAPI),
+    saveFile: electronAPI.saveFile.bind(electronAPI),
+    saveFileAs: electronAPI.saveFileAs.bind(electronAPI),
+    openWindow: electronAPI.openWindow.bind(electronAPI)
+};
 
-console.log('API exposed successfully');
+contextBridge.exposeInMainWorld('electronAPI', api);
