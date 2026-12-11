@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
 import '@mantine/core/styles.css';
 import './index.css';
-import App from './App';
-import './nomaco';
+import AppRouter from './AppRouter';
+import './monaco';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -16,7 +16,7 @@ createRoot(document.getElementById('root')!).render(
         fontFamily: 'Segoe UI, sans-serif'
       }}
     >
-      <App />
+      <AppRouter />
     </MantineProvider>
   </StrictMode>
 );

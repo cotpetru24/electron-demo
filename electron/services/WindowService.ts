@@ -9,7 +9,7 @@ export class WindowService implements IWindowService {
         const window = this.createWindow({
             width: 1000,
             height: 700
-        });
+        }, '/');
 
         window.maximize();
 
@@ -21,11 +21,11 @@ export class WindowService implements IWindowService {
             width: 600,
             height: 400,
             title: 'Second Window'
-        });
+        }, '/second');
     }
 
     private createWindow(
-        options: BrowserWindowConstructorOptions
+        options: BrowserWindowConstructorOptions, route: string
     ): BrowserWindow {
 
         const window = new BrowserWindow({
@@ -53,7 +53,7 @@ export class WindowService implements IWindowService {
                 path.join(app.getAppPath(), 'dist/index.html')
             );
         } else {
-            window.loadURL('http://localhost:5173');
+            window.loadURL(`http://localhost:5173#${route}`);
         }
 
         return window;

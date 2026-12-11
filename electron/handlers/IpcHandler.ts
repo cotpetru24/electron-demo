@@ -19,7 +19,7 @@ export class IpcHandler implements IIpcHandler {
     constructor(
         private readonly fileService: IFileService,
         private readonly windowService: IWindowService
-    ) {}
+    ) { }
 
     public register(): void {
         this.handle(
@@ -177,8 +177,14 @@ export class IpcHandler implements IIpcHandler {
             ).href
             : 'http://localhost:5173/';
 
-        if (frame.url !== expectedUrl) {
-            throw new Error('Unauthorised IPC origin');
+        const actualUrl = new URL(frame.url);
+
+        actualUrl.hash = '';
+
+        if (actualUrl.href !== expectedUrl) {
+            throw new Error(
+                `Unauthorised IPC origin. Actual: ${actualUrl.href}, Expected: ${expectedUrl}`
+            );
         }
     }
 
