@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { Button, Group } from '@mantine/core';
+import { Button, Group, Text } from '@mantine/core';
 import Editor from '@monaco-editor/react';
+import { WindowData } from '../shared/models/WindowData';
+import { PlatformService } from './services/PlatformService';
+import { useEffect } from 'react';
+import { MenuAction } from '../shared/models/MenuActions';
 
 import {
     IconFilePlus,
@@ -13,8 +17,14 @@ function App() {
     const [filePath, setFilePath] = useState<string>('');
     const [fileContent, setFileContent] = useState<string>('');
 
+    const testObj: WindowData = { message: 'Hello from main window' };
+    const testObjB: WindowData = { message: 'Message from main window!!!' };
+    const testObjC: WindowData = { message: 'Message from main window!!!', isModal: true };
+
+
+
     async function handleOpenFile() {
-        const result = await window.electronAPI.openFile();
+        const result = await window.electronAPI?.openFile();
 
         if (result) {
             setFilePath(result.filePath);
@@ -33,16 +43,43 @@ function App() {
             return;
         }
 
-        await window.electronAPI.saveFile(filePath, fileContent);
+        await window.electronAPI?.saveFile(filePath, fileContent);
     }
 
     async function handleSaveFileAs() {
-        const path = await window.electronAPI.saveFileAs(fileContent);
+        const path = await window.electronAPI?.saveFileAs(fileContent);
 
         if (path) {
             setFilePath(path);
         }
     }
+
+    useEffect(() => {
+
+        const unsubscribe = window.electronAPI?.onMenuAction(action => {
+
+            switch (action) {
+                case MenuAction.New:
+                    handleNewFile();
+                    break;
+
+                case MenuAction.Open:
+                    handleOpenFile();
+                    break;
+
+                case MenuAction.Save:
+                    handleSaveFile();
+                    break;
+
+                case MenuAction.SaveAs:
+                    handleSaveFileAs();
+                    break;
+            }
+        });
+
+        return unsubscribe;
+
+    }, [handleNewFile, handleOpenFile, handleSaveFile, handleSaveFileAs]);
 
     return (
         <div style={{
@@ -50,9 +87,13 @@ function App() {
             flexDirection: 'column',
             height: '100vh'
         }}>
-            <h1>Electron Demo</h1>
+            <h1>Electron</h1>
+            <Text>
+                Platform: {PlatformService.isElectron ? 'Electron' : 'Web'}
+            </Text>
 
             <Group gap="xs">
+
                 <Button
                     leftSection={<IconFilePlus size={18} />}
                     onClick={handleNewFile}>
@@ -76,10 +117,20 @@ function App() {
                     onClick={handleSaveFileAs}>
                     Save As
                 </Button>
-                <Button
+                {PlatformService.isElectron && (
+                    <Button
+                        onClick={() => window.electronAPI?.openWindow(testObj)}>
+                        Open Window
+                    </Button>
+                )}
 
-                    onClick={() => window.electronAPI.openWindow()}>
-                    Open Window
+                <Button
+                    onClick={() => window.electronAPI?.sendWindowData(testObjB).catch(error => console.error(error))}                >
+                    Send Message
+                </Button>
+                <Button
+                    onClick={() => window.electronAPI?.openWindow(testObjC)}>
+                    Open Modal Window
                 </Button>
             </Group>
             <p>{filePath}</p>

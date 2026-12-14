@@ -6,4 +6,6 @@ export interface IIpcContract {
     [IpcChannels.SaveFile]: IElectronAPI['saveFile'];
     [IpcChannels.SaveFileAs]: IElectronAPI['saveFileAs'];
     [IpcChannels.OpenWindow]: IElectronAPI['openWindow'];
+    [IpcChannels.SendWindowData]: IElectronAPI['sendWindowData'];
+    [IpcChannels.CloseWindow]: IElectronAPI['closeWindow'];
 }

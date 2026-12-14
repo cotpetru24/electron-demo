@@ -39,8 +39,47 @@ export class IpcHandler implements IIpcHandler {
 
         this.handle(
             IpcChannels.OpenWindow,
-            async () => {
-                this.windowService.openSecondWindow();
+            async (event, data) => {
+                if (typeof data !== 'object' || data === null || typeof data.message !== 'string' ||
+                    (
+                        data.isModal !== undefined && typeof data.isModal !== 'boolean'
+                    )
+                ) {
+                    throw new Error('Invalid window data');
+                }
+
+                const parent = BrowserWindow.fromWebContents(event.sender);
+
+                if (!parent) {
+                    throw new Error('Parent window not found');
+                }
+
+                this.windowService.openSecondWindow(data, parent);
+            }
+        );
+
+        this.handle(
+            IpcChannels.SendWindowData,
+            async (_, data) => {
+                if (
+                    typeof data !== 'object' || data === null || typeof data.message !== 'string') {
+                    throw new Error('Invalid window data');
+                }
+
+                this.windowService.sendWindowData(data);
+            }
+        );
+
+        this.handle(
+            IpcChannels.CloseWindow,
+            async (event) => {
+                const window = BrowserWindow.fromWebContents(event.sender);
+
+                if (!window) {
+                    throw new Error('Window not found');
+                }
+
+                this.windowService.closeWindow(window);
             }
         );
     }
