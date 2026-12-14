@@ -39,6 +39,9 @@ export class TrayService {
                 mainWindow.hide();
             }
         });
+        mainWindow.on('minimize', () => {
+            mainWindow.hide();
+        });
 
         const contextMenu = Menu.buildFromTemplate([
             {
